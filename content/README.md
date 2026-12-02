@@ -4,6 +4,7 @@ Every `.mdx` file under `content/<language>/` is a docs page. The folder structu
 
 ```text
 content/
+├── assets/                      ← images shared by every language: ![…](@assets/file.png)
 ├── en/                          ← English (the default language)
 │   ├── index.mdx                → /en/                         (home section)
 │   ├── styleguide.mdx           → /en/styleguide/              (unlisted, not in the sidebar)
@@ -13,7 +14,8 @@ content/
 │   │   └── delete-account.mdx   → /en/account/delete-account/
 │   └── guides/                  → "Guides" section
 │       ├── index.mdx            → /en/guides/
-│       └── getting-started.mdx  → /en/guides/getting-started/
+│       ├── getting-started.mdx  → /en/guides/getting-started/
+│       └── images.mdx           → /en/guides/images/
 └── no/                          ← Norwegian: the same paths
     ├── index.mdx                → /no/
     └── …
@@ -64,9 +66,18 @@ Pages are checked against this schema at build time, so a missing `title` fails 
 
 ## Writing
 
-Use normal Markdown: headings, lists, tables, code blocks, and links. Bootstrap's **Prose** component styles it. Code blocks have a copy button, and their colors follow the light/dark theme.
+Use normal Markdown: headings, lists, tables, code blocks, and links. Bootstrap's **Prose** component styles it. Code blocks have a copy button, and their colors follow the light/dark theme. A table wider than the page scrolls sideways (see `src/lib/scrollable-tables.ts`).
 
 MDX is Markdown with JavaScript expressions. In MDX text, write `{` and `<` as code (`` `{` ``) or inside a code block, otherwise the parser treats them as JSX.
+
+## Images
+
+Add images with Markdown: `![Alt text](@assets/screenshot.png "Optional caption")`. The guide page `/en/guides/images/` explains it in full.
+
+- **Where:** `content/assets/` for images every language uses (`@assets/…` works from any page), or a folder next to the page for language-specific screenshots (`./screenshots/…`). Files in `public/` are not optimized.
+- **What the build does:** resizes each image for the content column, makes a `srcset` up to twice that width, converts it to AVIF with a WebP fallback, and sets `width` and `height` and lazy loading. GIFs become animated WebP; SVGs are used as they are.
+- **Captions:** an image alone on its line becomes a `<figure>`, and the text in quotes after the path becomes its caption.
+- **Where it's set up:** `src/components/mdx/ContentImage.astro` (formats and column width), `src/lib/image-figures.ts` (figures and captions), and `image` in `astro.config.mjs`.
 
 ## Components
 

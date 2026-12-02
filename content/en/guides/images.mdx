@@ -1,0 +1,91 @@
+---
+title: Adding images
+description: Add screenshots and other images to a page. The build resizes and compresses them for you.
+order: 2
+---
+
+# Adding images
+
+Add images with normal Markdown. When you build the site, each image is resized for the page and converted to a modern format, so pages stay fast without any extra work from you.
+
+## Add an image
+
+<Steps>
+
+1. Put the image file in `content/assets/`, or in a folder next to the page. See [Where to put images](#where-to-put-images).
+2. Add it to the page: an exclamation mark, the alt text in square brackets, and the path in parentheses.
+
+   ```md
+   ![The docs page, with the sidebar on the left](@assets/docs-layout.png)
+   ```
+
+3. To add a caption, write it in quotes after the path.
+
+   ```md
+   ![The docs page, with the sidebar on the left](@assets/docs-layout.png "This guide on a wide screen.")
+   ```
+
+</Steps>
+
+This is the result:
+
+![A docs page: the navbar with search at the top, the sidebar on the left with "Adding images" selected, the page text in the middle, and "On this page" on the right.](@assets/docs-layout.png "This guide on a wide screen. The image is resized for this column and served as AVIF.")
+
+## Where to put images
+
+| Where             | Path in the page             | Use it for                      |
+| ----------------- | ---------------------------- | ------------------------------- |
+| `content/assets/` | `@assets/settings.png`       | Images every language uses      |
+| Next to the page  | `./screenshots/settings.png` | Images that differ per language |
+| `public/`         | `/settings.png`              | Files that need a fixed address |
+
+- **`content/assets/` holds one copy for all languages.** `@assets/` works from every page, at every folder depth, so you can move a page without changing its image paths.
+- **Next to the page** suits screenshots of a translated interface. A relative path (`./`, `../`) starts from the page's file: for `content/en/account/index.mdx`, `./screenshots/settings.png` is `content/en/account/screenshots/settings.png`. The Norwegian page keeps its own under `content/no/account/`.
+- **Pages that aren't translated yet show the original's images.** The paths are read from the original page, so they keep working.
+
+<Callout type="warning" title="Images in public/ are not optimized">
+	Files in `public/` are published as they are: no resizing, no AVIF, and no width and height, so the page jumps while they load. Use `public/` only when a file needs a fixed address.
+</Callout>
+
+## Alt text and captions
+
+- **Alt text** is read aloud by screen readers and shown when the image can't load. Describe what the reader needs from the image, not that it is an image: "The Delete account button, at the bottom of the page", not "Screenshot of the settings page".
+- **Decorative images** get empty alt text, `![](@assets/divider.png)`, so screen readers skip them.
+- **A caption** is the text in quotes after the path. Everyone sees it, under the image. Use it to say why the image is there, and the alt text to say what it shows.
+- **Translate both.** Alt text and captions are part of the page.
+- **An image on a line of its own becomes a figure,** with the caption under it. An image inside a sentence stays in the text, without a caption.
+
+## What the build does
+
+For every image stored in `content/`, `bun run build`:
+
+- **Resizes it for the page.** The content column is at most 720px wide. The build makes versions from 640px up to twice that width for sharp screens, and tells the browser how wide the image is at each screen size. The browser downloads the smallest version that looks sharp on the reader's screen.
+- **Converts it to AVIF,** with WebP for the few browsers without AVIF support. The full-size original is not published.
+- **Sets the width and height,** so the text doesn't jump when the image loads.
+- **Loads it lazily.** The browser waits until the reader scrolls close to the image.
+
+<Callout title="GIF and SVG">
+	A GIF becomes an animated WebP, which is much smaller. An SVG is used as it is, because it's sharp at every size.
+</Callout>
+
+## Tips
+
+- **Don't shrink or compress images first.** Save screenshots as PNG and photos as JPEG, at full quality. The build does the rest, and it gets the best result from the best original.
+- **Make images at least 1440px wide** (twice the column), so they're sharp on high-density screens. A larger original costs readers nothing; the build just takes a little longer.
+- **Crop screenshots** to the part that matters. A detail in a full-screen screenshot is hard to read once it's shrunk to the column.
+- **Use SVG for diagrams and icons.** It stays sharp and is usually small.
+
+## Special cases
+
+For one image that needs different settings, import Astro's `<Picture>` component at the top of the page, under the frontmatter. For example, an image at the top of a page that should load right away instead of lazily:
+
+```mdx
+import { Picture } from 'astro:assets';
+import overview from '@assets/overview.png';
+
+<Picture src={overview} alt="…" width={720} formats={['avif']} fallbackFormat="webp" priority />
+```
+
+See [Images in Astro](https://docs.astro.build/en/guides/images/) for all the options.
+
+**Images from other sites** (`https://…`) are shown as they are, without optimization. Download the image to `content/assets/` instead: it gets optimized, and it keeps working if the other site changes or goes away.

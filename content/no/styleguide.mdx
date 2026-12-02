@@ -40,15 +40,15 @@ bun run dev
 
 Tabell:
 
-| Element | Syntaks                | Merknad                                   |
-| ------- | ---------------------- | ----------------------------------------- |
-| Fet     | `**tekst**`            | Sterk utheving                            |
-| Lenke   | `[tekst](/guides)`     | Språket på siden legges til automatisk    |
-| Bilde   | `![alt](/favicon.svg)` | Filer i `public/` serveres fra `/`        |
+| Element | Syntaks                                  | Merknad                                     |
+| ------- | ---------------------------------------- | ------------------------------------------- |
+| Fet     | `**tekst**`                              | Sterk utheving                              |
+| Lenke   | `[tekst](/guides)`                       | Språket på siden legges til automatisk      |
+| Bilde   | `![alt](@assets/fil.png "Bildetekst")`   | Skaleres og leveres som AVIF; se [Legge til bilder](/guides/images) |
 
-Bilde:
+Bilde på en egen linje, med bildetekst:
 
-![Ikonet til nettstedet](/favicon.svg)
+![En dokumentasjonsside med sidepanelet til venstre, sideteksten i midten og «On this page» til høyre.](@assets/docs-layout.png "En bildetekst, fra teksten i anførselstegn etter stien.")
 
 ---
 

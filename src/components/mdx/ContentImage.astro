@@ -1,0 +1,73 @@
+---
+import type { ImageMetadata } from 'astro';
+import { Image, inferRemoteSize, Picture } from 'astro:assets';
+
+/**
+ * Replaces every Markdown image (`![alt](path)`) in MDX pages.
+ *
+ * - A local image (next to the page, or in `content/assets/` via `@assets/…`) is resized
+ *   for the content column and served as AVIF, with a WebP fallback. It gets a `srcset`
+ *   up to twice the column width (for sharp screens), a `sizes` that matches the layout,
+ *   `width` and `height` (no layout shift), and lazy loading.
+ * - A GIF becomes an animated WebP, and an SVG is used as it is (with its size set).
+ * - An image from another site is optimized the same way when `image.domains` in
+ *   `astro.config.mjs` allows that site. Otherwise it gets lazy loading only, and so
+ *   does an image from `public/` (`/logo.png`).
+ *
+ * Captions come from `src/lib/image-figures.ts`, which wraps lone images in a `<figure>`.
+ */
+interface Props {
+	src: ImageMetadata | string;
+	alt?: string;
+	title?: string;
+	/** Set by Astro on images from an allowed remote site. */
+	inferSize?: boolean;
+}
+
+// The page layout in CSS pixels, from `src/styles/docs.scss`. Change them together.
+/** `.docs-content` is `max-width: 80ch`: 690–720px, depending on the system font. */
+const COLUMN_MAX = 720;
+/** `.docs-shell` has `padding-inline: var(--docs-gutter)` (1.5rem) on each side. */
+const PAGE_PADDING = 48;
+/** From 1024px up, the sidebar (`--docs-sidebar-width`, 17rem) and a 1.5rem gap sit beside the content. */
+const SIDEBAR_FROM = 1024;
+const SIDEBAR = 296;
+
+const { src, alt = '', title, inferSize } = Astro.props;
+
+/**
+ * How wide the image is shown at each screen width, so the browser can pick the
+ * right file from the `srcset` before the CSS loads. Passed on explicitly, because
+ * `<Picture>` only copies `sizes` to its `<source>` elements when it is set.
+ */
+function sizesFor(width: number): string {
+	return [
+		`(min-width: ${width + PAGE_PADDING + SIDEBAR}px) ${width}px`,
+		`(min-width: ${SIDEBAR_FROM}px) calc(100vw - ${PAGE_PADDING + SIDEBAR}px)`,
+		`(min-width: ${width + PAGE_PADDING}px) ${width}px`,
+		`calc(100vw - ${PAGE_PADDING}px)`,
+	].join(', ');
+}
+
+// The original size and format: from the import for a local image, from the file for an allowed remote one.
+const original = typeof src !== 'string' ? src : inferSize ? await inferRemoteSize(src) : undefined;
+const width = original ? Math.min(original.width, COLUMN_MAX) : 0;
+const height = original ? Math.round((original.height * width) / original.width) : 0;
+const sizes = sizesFor(width);
+
+// `<Image>` and `<Picture>` type local and remote sources as separate props, so
+// narrow `src` here instead of passing the union.
+const image = typeof src === 'string' ? { src, alt, title, width, height } : { src, alt, title, width, height };
+---
+
+{
+	!original ? (
+		<img src={src as string} alt={alt} title={title} loading="lazy" decoding="async" />
+	) : original.format === 'svg' ? (
+		<Image {...image} layout="none" />
+	) : original.format === 'gif' ? (
+		<Image {...image} sizes={sizes} />
+	) : (
+		<Picture {...image} sizes={sizes} formats={['avif']} fallbackFormat="webp" />
+	)
+}

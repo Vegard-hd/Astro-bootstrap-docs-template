@@ -40,15 +40,15 @@ bun run dev
 
 Table:
 
-| Element | Syntax                 | Notes                                    |
-| ------- | ---------------------- | ---------------------------------------- |
-| Bold    | `**text**`             | Strong emphasis                          |
-| Link    | `[text](/guides)`      | The page language is added automatically |
-| Image   | `![alt](/favicon.svg)` | Files in `public/` are served from `/`   |
+| Element | Syntax                           | Notes                                       |
+| ------- | -------------------------------- | ------------------------------------------- |
+| Bold    | `**text**`                       | Strong emphasis                             |
+| Link    | `[text](/guides)`                | The page language is added automatically    |
+| Image   | `![alt](@assets/file.png "Caption")` | Resized and served as AVIF; see [Adding images](/guides/images) |
 
-Image:
+Image on a line of its own, with a caption:
 
-![Site icon](/favicon.svg)
+![A docs page with the sidebar on the left, the page text in the middle, and "On this page" on the right.](@assets/docs-layout.png "A caption, from the text in quotes after the path.")
 
 ---
 

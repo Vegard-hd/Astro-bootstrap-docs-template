@@ -5,6 +5,7 @@ A documentation site in two languages, Norwegian and English. You write pages in
 - **Two languages, both prefixed:** `/en/…` and `/no/…`, with `/` redirecting to `/en/`. Pages that aren't translated yet fall back to the original with a notice.
 - **Bootstrap 6 UI:** the navbar, a sidebar that turns into a drawer on small screens, "On this page" with scrollspy, breadcrumbs, previous/next links, and language and theme menus. Page text is styled by Bootstrap's Prose component.
 - **MDX components** without imports: `Callout`, `Tabs`, `Steps`, `LinkCard`, and `Badge`.
+- **Optimized images** from plain Markdown: resized for the content column, served as AVIF with a WebP fallback, with `srcset`, `width`/`height`, and lazy loading. An image on its own line becomes a figure with an optional caption.
 - **Search** with [Pagefind](https://pagefind.app), with a separate index per language.
 - **Light, dark, and auto themes.** Code blocks follow the theme.
 - **SEO:** canonical and hreflang links, Open Graph tags, `sitemap.xml` with language alternates, and `robots.txt`.
@@ -24,6 +25,8 @@ A documentation site in two languages, Norwegian and English. You write pages in
 | What                                         | Where                     |
 | -------------------------------------------- | ------------------------- |
 | Pages                                        | `content/<language>/` (see `content/README.md`) |
+| Images shared by every language              | `content/assets/` (written as `@assets/…`)      |
+| Image formats, sizes, and captions           | `src/components/mdx/ContentImage.astro`, `src/lib/image-figures.ts` |
 | Site name, description, sidebar sections     | `src/site.config.ts`      |
 | Languages and the default language           | `src/i18n/locales.ts`     |
 | Navbar, sidebar, and notice text             | `src/i18n/ui.ts`          |

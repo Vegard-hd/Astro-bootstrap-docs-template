@@ -209,6 +209,39 @@
 		}
 	}
 
+	// Tables, wrapped by `src/lib/scrollable-tables.ts`. A table wider than the column
+	// scrolls sideways inside it, so the page itself never gets wider than the screen.
+	// The wrapper can take keyboard focus, so it gets Bootstrap's focus ring.
+	.docs-table {
+		max-inline-size: 100%;
+		overflow-x: auto;
+
+		&:focus-visible {
+			outline: var(--focus-ring);
+			outline-offset: var(--focus-ring-offset);
+		}
+	}
+
+	// Images. Prose limits them to the column width; `height: auto` keeps the aspect
+	// ratio when that shrinks an image that has `width` and `height` attributes.
+	// The column width is also in `src/components/mdx/ContentImage.astro`.
+	.docs-content img {
+		height: auto;
+	}
+
+	// An image alone in its paragraph, wrapped by `src/lib/image-figures.ts`. Prose's
+	// gap spaces it like any other block. A thin frame sets screenshots apart from the
+	// page, in light and dark mode.
+	.docs-figure {
+		align-items: flex-start;
+		margin-block: 0;
+
+		img {
+			border: var(--border-width) solid var(--border-color);
+			border-radius: var(--radius-5, 0.5rem);
+		}
+	}
+
 	// Code blocks. Shiki sets the colors (both themes, switched by color-scheme).
 	.docs-code {
 		position: relative;

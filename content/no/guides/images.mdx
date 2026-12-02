@@ -1,0 +1,91 @@
+---
+title: Legge til bilder
+description: Legg til skjermbilder og andre bilder på en side. Bygget skalerer og komprimerer dem for deg.
+order: 2
+---
+
+# Legge til bilder
+
+Legg til bilder med vanlig Markdown. Når du bygger nettstedet, blir hvert bilde skalert for siden og gjort om til et moderne format, så sidene holder seg raske uten ekstra arbeid fra deg.
+
+## Legg til et bilde
+
+<Steps>
+
+1. Legg bildefilen i `content/assets/`, eller i en mappe sammen med siden. Se [Hvor bildene skal ligge](#hvor-bildene-skal-ligge).
+2. Legg det inn på siden: et utropstegn, alt-teksten i hakeparentes og stien i parentes.
+
+   ```md
+   ![Dokumentasjonssiden, med sidepanelet til venstre](@assets/docs-layout.png)
+   ```
+
+3. For å legge til en bildetekst, skriv den i anførselstegn etter stien.
+
+   ```md
+   ![Dokumentasjonssiden, med sidepanelet til venstre](@assets/docs-layout.png "Denne veiledningen på en bred skjerm.")
+   ```
+
+</Steps>
+
+Slik blir det:
+
+![En dokumentasjonsside: navigasjonslinjen med søk øverst, sidepanelet til venstre med «Adding images» valgt, sideteksten i midten og «On this page» til høyre.](@assets/docs-layout.png "Denne veiledningen på en bred skjerm. Bildet er skalert for denne spalten og levert som AVIF.")
+
+## Hvor bildene skal ligge
+
+| Hvor               | Sti på siden                       | Bruk det til                      |
+| ------------------ | ---------------------------------- | --------------------------------- |
+| `content/assets/`  | `@assets/innstillinger.png`        | Bilder som alle språk bruker      |
+| Sammen med siden   | `./skjermbilder/innstillinger.png` | Bilder som er ulike per språk     |
+| `public/`          | `/innstillinger.png`               | Filer som trenger en fast adresse |
+
+- **`content/assets/` har én kopi for alle språk.** `@assets/` virker fra alle sider, uansett mappedybde, så du kan flytte en side uten å endre bildestiene.
+- **Sammen med siden** passer for skjermbilder av et oversatt grensesnitt. En relativ sti (`./`, `../`) starter fra sidens fil: for `content/no/account/index.mdx` er `./skjermbilder/innstillinger.png` filen `content/no/account/skjermbilder/innstillinger.png`. Den engelske siden har sine egne under `content/en/account/`.
+- **Sider som ikke er oversatt ennå, viser originalens bilder.** Stiene leses fra originalsiden, så de fortsetter å virke.
+
+<Callout type="warning" title="Bilder i public/ blir ikke optimalisert">
+	Filer i `public/` publiseres som de er: ingen skalering, ingen AVIF og ingen bredde og høyde, så siden hopper mens de lastes. Bruk `public/` bare når en fil trenger en fast adresse.
+</Callout>
+
+## Alt-tekst og bildetekster
+
+- **Alt-tekst** leses opp av skjermlesere og vises når bildet ikke kan lastes. Beskriv det leseren trenger fra bildet, ikke at det er et bilde: «Knappen Slett konto, nederst på siden», ikke «Skjermbilde av innstillingssiden».
+- **Pyntebilder** får tom alt-tekst, `![](@assets/skillelinje.png)`, så skjermlesere hopper over dem.
+- **En bildetekst** er teksten i anførselstegn etter stien. Alle ser den, under bildet. Bruk den til å si hvorfor bildet er der, og alt-teksten til å si hva det viser.
+- **Oversett begge.** Alt-tekst og bildetekster er en del av siden.
+- **Et bilde på en egen linje blir en figur,** med bildeteksten under. Et bilde inni en setning blir stående i teksten, uten bildetekst.
+
+## Hva bygget gjør
+
+For hvert bilde som ligger i `content/`, gjør `bun run build` dette:
+
+- **Skalerer det for siden.** Innholdsspalten er høyst 720px bred. Bygget lager versjoner fra 640px opp til dobbelt så bredt for skarpe skjermer, og forteller nettleseren hvor bredt bildet vises ved hver skjermstørrelse. Nettleseren laster ned den minste versjonen som ser skarp ut på leserens skjerm.
+- **Gjør det om til AVIF,** med WebP for de få nettleserne uten AVIF-støtte. Originalen i full størrelse blir ikke publisert.
+- **Setter bredde og høyde,** så teksten ikke hopper når bildet lastes.
+- **Laster det først når det trengs.** Nettleseren venter til leseren blar nær bildet.
+
+<Callout title="GIF og SVG">
+	En GIF blir en animert WebP, som er mye mindre. En SVG brukes som den er, fordi den er skarp i alle størrelser.
+</Callout>
+
+## Tips
+
+- **Ikke krymp eller komprimer bildene først.** Lagre skjermbilder som PNG og fotografier som JPEG, i full kvalitet. Bygget gjør resten, og det får best resultat fra den beste originalen.
+- **Lag bilder som er minst 1440px brede** (dobbelt så brede som spalten), så de blir skarpe på skjermer med høy pikseltetthet. En større original koster ikke leserne noe; bygget tar bare litt lengre tid.
+- **Beskjær skjermbilder** til den delen som betyr noe. En detalj i et skjermbilde av hele skjermen er vanskelig å lese når bildet er krympet til spalten.
+- **Bruk SVG til diagrammer og ikoner.** Det holder seg skarpt og er som regel lite.
+
+## Spesielle tilfeller
+
+For ett bilde som trenger andre innstillinger, importerer du Astros `<Picture>`-komponent øverst på siden, under frontmatter. For eksempel et bilde øverst på en side som skal lastes med en gang i stedet for først når det trengs:
+
+```mdx
+import { Picture } from 'astro:assets';
+import oversikt from '@assets/oversikt.png';
+
+<Picture src={oversikt} alt="…" width={720} formats={['avif']} fallbackFormat="webp" priority />
+```
+
+Se [Images i Astro-dokumentasjonen](https://docs.astro.build/en/guides/images/) (på engelsk) for alle valgene.
+
+**Bilder fra andre nettsteder** (`https://…`) vises som de er, uten optimalisering. Last ned bildet til `content/assets/` i stedet: da blir det optimalisert, og det fortsetter å virke hvis det andre nettstedet endres eller forsvinner.
