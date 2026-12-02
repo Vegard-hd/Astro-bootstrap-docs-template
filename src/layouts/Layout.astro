@@ -1,23 +1,52 @@
+---
+import '../styles/main.scss';
+import Head, { type Alternate } from '../components/Head.astro';
+import type { Locale } from '../i18n/locales';
+import { useTranslations } from '../i18n/ui';
+
+interface Props {
+	locale: Locale;
+	/** The full `<title>`. */
+	title: string;
+	description?: string;
+	canonical?: string;
+	alternates?: Alternate[];
+	noindex?: boolean;
+}
+
+const { locale, ...head } = Astro.props;
+const t = useTranslations(locale);
+---
+
 <!doctype html>
-<html lang="en">
+<html lang={locale} data-copy-label={t('code.copy')} data-copied-label={t('code.copied')}>
 	<head>
 		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 		<link rel="icon" href="/favicon.ico" />
 		<meta name="generator" content={Astro.generator} />
-		<title>Astro Basics</title>
+		<Head locale={locale} {...head} />
+		<!--
+			Applies the saved color theme before the page paints, so a dark page never flashes light.
+			"auto" (or nothing saved) leaves the attribute off, and Bootstrap follows the OS setting.
+		-->
+		<script is:inline>
+			(() => {
+				const root = document.documentElement;
+				let theme = 'auto';
+				try {
+					theme = localStorage.getItem('theme') || 'auto';
+				} catch {}
+				if (theme === 'light' || theme === 'dark') root.setAttribute('data-bs-theme', theme);
+				root.dataset.themeChoice = theme === 'light' || theme === 'dark' ? theme : 'auto';
+			})();
+		</script>
 	</head>
 	<body>
 		<slot />
+		<script>
+			import '../scripts/bootstrap';
+		</script>
 	</body>
 </html>
-
-<style>
-	html,
-	body {
-		margin: 0;
-		width: 100%;
-		height: 100%;
-	}
-</style>

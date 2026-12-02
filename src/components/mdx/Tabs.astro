@@ -1,0 +1,48 @@
+---
+/**
+ * Tabbed content, for example the same step on different systems.
+ *   <Tabs>
+ *     <Tab label="Windows">…</Tab>
+ *     <Tab label="macOS">…</Tab>
+ *   </Tabs>
+ * Uses Bootstrap's tab plugin. The first tab starts open.
+ */
+interface Props {
+	/** Accessible name for the tab list. */
+	label?: string;
+}
+
+const html = await Astro.slots.render('default');
+const id = `tabs-${crypto.randomUUID().slice(0, 8)}`;
+
+// Each <Tab> renders a panel with a data-tab-label; collect them to build the buttons.
+const labels = [...html.matchAll(/data-tab-label="([^"]*)"/g)].map((match) => match[1]);
+let index = 0;
+const panels = html.replace(/<div class="tab-pane([^"]*)" data-tab-label="[^"]*"/g, (_match, extra: string) => {
+	const i = index++;
+	return `<div class="tab-pane${i === 0 ? ' active show' : ''}${extra}" id="${id}-panel-${i}" role="tabpanel" aria-labelledby="${id}-tab-${i}" tabindex="0"`;
+});
+---
+
+<div class="docs-tabs">
+	<ul class="nav nav-tabs" role="tablist" aria-label={Astro.props.label}>
+		{
+			labels.map((label, i) => (
+				<li class="nav-item" role="presentation">
+					<button
+						class:list={['nav-link', { active: i === 0 }]}
+						id={`${id}-tab-${i}`}
+						type="button"
+						role="tab"
+						data-bs-toggle="tab"
+						data-bs-target={`#${id}-panel-${i}`}
+						aria-controls={`${id}-panel-${i}`}
+						aria-selected={i === 0 ? 'true' : 'false'}
+						set:html={label}
+					/>
+				</li>
+			))
+		}
+	</ul>
+	<div class="tab-content" set:html={panels} />
+</div>

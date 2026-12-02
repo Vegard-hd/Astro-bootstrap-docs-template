@@ -1,0 +1,111 @@
+---
+title: Style guide
+description: Every element and component the docs theme supports.
+unlisted: true
+---
+
+# Heading 1
+
+Body text with **bold**, _italic_, `inline code`, <kbd>Ctrl</kbd> + <kbd>K</kbd>, and a [link to the start page](/). Page text is styled by Bootstrap's Prose component.
+
+## Heading 2
+
+### Heading 3
+
+#### Heading 4
+
+Lists:
+
+- Unordered item
+- Another item
+  - Nested item
+  - Nested item
+
+1. Ordered item
+2. Another ordered item
+
+> A blockquote is useful for quotes. For notes and warnings, use a callout.
+
+Code block:
+
+```ts
+export function greet(name: string): string {
+	return `Hello, ${name}!`;
+}
+```
+
+```sh
+bun run dev
+```
+
+Table:
+
+| Element | Syntax                 | Notes                                    |
+| ------- | ---------------------- | ---------------------------------------- |
+| Bold    | `**text**`             | Strong emphasis                          |
+| Link    | `[text](/guides)`      | The page language is added automatically |
+| Image   | `![alt](/favicon.svg)` | Files in `public/` are served from `/`   |
+
+Image:
+
+![Site icon](/favicon.svg)
+
+---
+
+That horizontal rule separates sections.
+
+## Components
+
+These work in every `.mdx` page without an import.
+
+### Callout
+
+<Callout>A note: extra information the reader might need.</Callout>
+
+<Callout type="tip" title="A custom title">
+	A tip, with its own title. Callouts can hold **Markdown**, lists, and code.
+</Callout>
+
+<Callout type="warning">Something to be careful about.</Callout>
+
+<Callout type="danger">Something that can't be undone.</Callout>
+
+### Tabs
+
+<Tabs label="Package manager">
+<Tab label="bun">
+
+```sh
+bun install
+```
+
+</Tab>
+<Tab label="npm">
+
+```sh
+npm install
+```
+
+</Tab>
+</Tabs>
+
+### Steps
+
+<Steps>
+
+1. Wrap a normal numbered list in `<Steps>`.
+2. Each item gets a number and a line to the next one.
+3. Items can hold several paragraphs and code blocks.
+
+</Steps>
+
+### Cards
+
+<CardGrid>
+	<LinkCard title="Getting started" href="/guides/getting-started" description="Create your first page." />
+	<LinkCard title="Account" href="/account" description="An example section." />
+</CardGrid>
+
+### Badges
+
+Badges sit inside text: <Badge>Default</Badge> <Badge type="success">New</Badge> <Badge type="warning" variant="outline">Beta</Badge> <Badge type="danger" variant="solid">Removed</Badge>

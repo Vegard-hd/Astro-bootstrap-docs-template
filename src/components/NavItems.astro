@@ -1,0 +1,47 @@
+---
+import type { Locale } from '../i18n/locales';
+import { useTranslations } from '../i18n/ui';
+import { normalizePath, type NavNode } from '../lib/docs';
+
+interface Props {
+	items: NavNode[];
+	currentPath: string;
+	locale: Locale;
+}
+
+const { items, currentPath, locale } = Astro.props;
+const t = useTranslations(locale);
+---
+
+<ul class="nav flex-column gap-1">
+	{
+		items.map((item) => {
+			const active = item.href !== undefined && normalizePath(item.href) === currentPath;
+			return (
+				<li class="nav-item">
+					{item.href ? (
+						<a
+							class:list={['nav-link d-flex align-items-center gap-2', { active }]}
+							href={item.href}
+							aria-current={active ? 'page' : undefined}
+						>
+							<span>{item.title}</span>
+							{item.fallbackLocale && (
+								<span class="badge badge-outline theme-secondary ms-auto" title={t('nav.notTranslated')}>
+									{item.fallbackLocale.toUpperCase()}
+								</span>
+							)}
+						</a>
+					) : (
+						<span class="docs-folder-label small fw-semibold text-uppercase">{item.title}</span>
+					)}
+					{item.children.length > 0 && (
+						<div class="ps-3">
+							<Astro.self items={item.children} currentPath={currentPath} locale={locale} />
+						</div>
+					)}
+				</li>
+			);
+		})
+	}
+</ul>

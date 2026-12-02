@@ -1,0 +1,28 @@
+---
+import { localeFromPath, localizeHref } from '../../lib/i18n';
+import Icon from '../Icon.astro';
+
+/**
+ * A card that links somewhere. The whole card is clickable.
+ *   <LinkCard title="Getting started" href="/guides/getting-started" description="Create your first page." />
+ * Root-relative links get the page language added, like normal Markdown links.
+ */
+interface Props {
+	title: string;
+	href: string;
+	description?: string;
+}
+
+const { title, description } = Astro.props;
+const href = localizeHref(Astro.props.href, localeFromPath(Astro.url.pathname));
+---
+
+<div class="card docs-link-card hover-lift">
+	<div class="card-body">
+		<a class="stretched-link fw-semibold d-flex align-items-center gap-2" href={href}>
+			{title}
+			<Icon name="arrow-right" class="ms-auto" />
+		</a>
+		{description && <p class="small fg-3 mt-1 mb-0">{description}</p>}
+	</div>
+</div>

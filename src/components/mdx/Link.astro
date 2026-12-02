@@ -1,0 +1,17 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import { localeFromPath, localizeHref } from '../../lib/i18n';
+
+/**
+ * Replaces every Markdown link (`a`) in MDX pages. Root-relative links get the page
+ * language added, so `[Guides](/guides)` goes to `/no/guides/` on Norwegian pages and to
+ * `/en/guides/` on English ones. The same MDX works in every language.
+ */
+type Props = HTMLAttributes<'a'>;
+
+const { href, ...rest } = Astro.props;
+const locale = localeFromPath(Astro.url.pathname);
+const url = typeof href === 'string' ? localizeHref(href, locale) : href;
+---
+
+<a href={url} {...rest}><slot /></a>

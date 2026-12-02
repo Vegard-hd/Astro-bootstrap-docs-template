@@ -1,0 +1,46 @@
+---
+import type { Locale } from '../i18n/locales';
+import { useTranslations } from '../i18n/ui';
+import type { NavNode } from '../lib/docs';
+import Icon from './Icon.astro';
+
+interface Props {
+	prev?: NavNode;
+	next?: NavNode;
+	locale: Locale;
+}
+
+const { prev, next, locale } = Astro.props;
+const t = useTranslations(locale);
+---
+
+{
+	(prev || next) && (
+		<nav class="docs-prev-next" aria-label={t('pagination.label')}>
+			{prev ? (
+				<a class="card docs-prev-next-link" href={prev.href} rel="prev">
+					<span class="card-body">
+						<span class="d-flex align-items-center gap-2 small fg-3">
+							<Icon name="arrow-left" />
+							{t('pagination.prev')}
+						</span>
+						<span class="d-block fw-semibold">{prev.title}</span>
+					</span>
+				</a>
+			) : (
+				<span />
+			)}
+			{next && (
+				<a class="card docs-prev-next-link text-end" href={next.href} rel="next">
+					<span class="card-body">
+						<span class="d-flex align-items-center justify-content-end gap-2 small fg-3">
+							{t('pagination.next')}
+							<Icon name="arrow-right" />
+						</span>
+						<span class="d-block fw-semibold">{next.title}</span>
+					</span>
+				</a>
+			)}
+		</nav>
+	)
+}

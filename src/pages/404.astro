@@ -1,0 +1,47 @@
+---
+// Builds to dist/404.html. Most static hosts and proxies serve it for unknown URLs.
+// It holds the message in every language. The script shows the one that matches the
+// first part of the URL (/no/… shows Norwegian); without JavaScript it shows the default.
+import { defaultLocale, locales } from '../i18n/locales';
+import { useTranslations } from '../i18n/ui';
+import Layout from '../layouts/Layout.astro';
+import { pageUrl } from '../lib/docs';
+import { site } from '../site.config';
+
+const t = useTranslations(defaultLocale);
+---
+
+<Layout locale={defaultLocale} title={`${t('notFound.title')} · ${site.name}`} noindex>
+	<main class="container py-5 docs-not-found">
+		{
+			locales.map((code) => {
+				const tl = useTranslations(code);
+				return (
+					<section
+						lang={code}
+						data-locale={code}
+						data-title={`${tl('notFound.title')} · ${site.name}`}
+						hidden={code !== defaultLocale}
+					>
+						<p class="fs-6xl fw-semibold fg-3 mb-2">404</p>
+						<h1 class="h2">{tl('notFound.title')}</h1>
+						<p class="fg-2">{tl('notFound.body')}</p>
+						<a class="btn-solid theme-primary" href={pageUrl(code, '')}>
+							{tl('notFound.home')}
+						</a>
+					</section>
+				);
+			})
+		}
+	</main>
+	<script is:inline>
+		(() => {
+			const code = location.pathname.split('/')[1];
+			const match = document.querySelector(`[data-locale="${CSS.escape(code)}"]`);
+			if (!match) return;
+			for (const section of document.querySelectorAll('[data-locale]')) section.hidden = section !== match;
+			document.documentElement.lang = code;
+			document.title = match.dataset.title;
+		})();
+	</script>
+</Layout>

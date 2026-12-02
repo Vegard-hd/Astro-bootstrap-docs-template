@@ -1,0 +1,14 @@
+---
+import { icons, type IconName } from '../icons';
+
+interface Props {
+	name: IconName;
+	class?: string;
+}
+
+const { name, class: className } = Astro.props;
+// Fall back to the folder icon if a name is not in the icon map.
+const svg = icons[name] ?? icons.folder;
+---
+
+<span class:list={['docs-icon', className]} aria-hidden="true" set:html={svg}></span>

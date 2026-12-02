@@ -1,11 +1,23 @@
 ---
-import Welcome from '../components/Welcome.astro';
-import Layout from '../layouts/Layout.astro';
+// `/` has no content of its own: it sends visitors to the default language right away.
+// The output is static, so this is a meta refresh. If your proxy can redirect, a 301
+// from `/` to the default language is faster.
+import { getRelativeLocaleUrl } from 'astro:i18n';
+import { defaultLocale } from '../i18n/locales';
 
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
+const target = getRelativeLocaleUrl(defaultLocale);
 ---
 
-<Layout>
-	<Welcome />
-</Layout>
+<!doctype html>
+<html lang={defaultLocale}>
+	<head>
+		<meta charset="utf-8" />
+		<title>Redirecting to {target}</title>
+		<meta http-equiv="refresh" content={`0;url=${target}`} />
+		<meta name="robots" content="noindex" />
+		<link rel="canonical" href={new URL(target, Astro.site).href} />
+	</head>
+	<body>
+		<a href={target}>{target}</a>
+	</body>
+</html>

@@ -1,0 +1,111 @@
+---
+title: Stilguide
+description: Alle elementer og komponenter dokumentasjonstemaet støtter.
+unlisted: true
+---
+
+# Overskrift 1
+
+Brødtekst med **fet**, _kursiv_, `kode i teksten`, <kbd>Ctrl</kbd> + <kbd>K</kbd> og en [lenke til startsiden](/). Teksten på sidene styles av Prose-komponenten i Bootstrap.
+
+## Overskrift 2
+
+### Overskrift 3
+
+#### Overskrift 4
+
+Lister:
+
+- Punkt
+- Et annet punkt
+  - Underpunkt
+  - Underpunkt
+
+1. Nummerert punkt
+2. Et annet nummerert punkt
+
+> Et sitat passer til sitater. Bruk en callout til merknader og advarsler.
+
+Kodeblokk:
+
+```ts
+export function greet(name: string): string {
+	return `Hei, ${name}!`;
+}
+```
+
+```sh
+bun run dev
+```
+
+Tabell:
+
+| Element | Syntaks                | Merknad                                   |
+| ------- | ---------------------- | ----------------------------------------- |
+| Fet     | `**tekst**`            | Sterk utheving                            |
+| Lenke   | `[tekst](/guides)`     | Språket på siden legges til automatisk    |
+| Bilde   | `![alt](/favicon.svg)` | Filer i `public/` serveres fra `/`        |
+
+Bilde:
+
+![Ikonet til nettstedet](/favicon.svg)
+
+---
+
+Den vannrette linjen skiller seksjoner.
+
+## Komponenter
+
+Disse virker i alle `.mdx`-sider uten import.
+
+### Callout
+
+<Callout>En merknad: ekstra informasjon leseren kan trenge.</Callout>
+
+<Callout type="tip" title="En egen tittel">
+	Et tips, med egen tittel. En callout kan inneholde **Markdown**, lister og kode.
+</Callout>
+
+<Callout type="warning">Noe man bør være forsiktig med.</Callout>
+
+<Callout type="danger">Noe som ikke kan angres.</Callout>
+
+### Faner
+
+<Tabs label="Pakkebehandler">
+<Tab label="bun">
+
+```sh
+bun install
+```
+
+</Tab>
+<Tab label="npm">
+
+```sh
+npm install
+```
+
+</Tab>
+</Tabs>
+
+### Steg
+
+<Steps>
+
+1. Pakk inn en vanlig nummerert liste i `<Steps>`.
+2. Hvert punkt får et tall og en linje til det neste.
+3. Punktene kan ha flere avsnitt og kodeblokker.
+
+</Steps>
+
+### Kort
+
+<CardGrid>
+	<LinkCard title="Kom i gang" href="/guides/getting-started" description="Lag din første side." />
+	<LinkCard title="Konto" href="/account" description="En eksempelseksjon." />
+</CardGrid>
+
+### Merker
+
+Merker står i teksten: <Badge>Standard</Badge> <Badge type="success">Ny</Badge> <Badge type="warning" variant="outline">Beta</Badge> <Badge type="danger" variant="solid">Fjernet</Badge>

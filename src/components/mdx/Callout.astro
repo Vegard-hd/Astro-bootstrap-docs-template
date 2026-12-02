@@ -1,0 +1,36 @@
+---
+import { localeFromPath } from '../../lib/i18n';
+import { useTranslations } from '../../i18n/ui';
+import type { IconName } from '../../icons';
+import Icon from '../Icon.astro';
+
+/**
+ * A highlighted note in a page.
+ *   <Callout type="warning" title="Back up first">Deleting is permanent.</Callout>
+ */
+interface Props {
+	type?: 'note' | 'tip' | 'warning' | 'danger';
+	/** Defaults to the type's name in the page language ("Note", "Merk", …). */
+	title?: string;
+}
+
+const variants = {
+	note: { theme: 'theme-info', icon: 'info-circle' },
+	tip: { theme: 'theme-success', icon: 'lightbulb' },
+	warning: { theme: 'theme-warning', icon: 'exclamation-triangle' },
+	danger: { theme: 'theme-danger', icon: 'exclamation-octagon' },
+} satisfies Record<string, { theme: string; icon: IconName }>;
+
+const { type = 'note' } = Astro.props;
+const t = useTranslations(localeFromPath(Astro.url.pathname));
+const title = Astro.props.title ?? t(`callout.${type}`);
+const variant = variants[type];
+---
+
+<aside class:list={['alert docs-callout', variant.theme]} aria-label={title}>
+	<Icon name={variant.icon} class="docs-callout-icon" />
+	<div class="docs-callout-body">
+		<p class="docs-callout-title fw-semibold">{title}</p>
+		<slot />
+	</div>
+</aside>

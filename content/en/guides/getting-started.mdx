@@ -1,0 +1,46 @@
+---
+title: Getting started
+description: Create your first docs page.
+order: 1
+---
+
+# Getting started
+
+<Steps>
+
+1. Create an `.mdx` file in `content/en/`, or in a folder inside it.
+2. Start the file with frontmatter that sets a `title`.
+3. Write the page in Markdown. You can use [components](/styleguide#components) too, without importing them.
+4. Save. The page appears in the sidebar and at a URL that matches its path.
+5. To translate it, create the same path in `content/no/`. Until you do, the Norwegian site shows the English page with a notice.
+
+</Steps>
+
+## Frontmatter
+
+```yaml
+---
+title: My page # required
+description: Short summary, used by search engines.
+sidebarLabel: Short title # shorter text for the sidebar (default: title)
+order: 10 # lower numbers appear first in the sidebar (default 100)
+unlisted: true # hide from the sidebar, keep the URL working
+toc: false # hide "On this page" (default true)
+draft: true # show in `bun dev`, leave out of builds (default false)
+---
+```
+
+## URLs
+
+Every URL starts with the language. Links you write in pages leave it out: `[Install](/guides/install)` goes to the page in the reader's language.
+
+| File                              | URL                     |
+| --------------------------------- | ----------------------- |
+| `content/en/index.mdx`            | `/en/`                  |
+| `content/en/guides/index.mdx`     | `/en/guides/`           |
+| `content/en/guides/install.mdx`   | `/en/guides/install/`   |
+| `content/no/guides/install.mdx`   | `/no/guides/install/`   |
+
+<Callout type="tip">
+	Keep the file names the same in every language. The language menu, the "not translated yet" notice, and links between pages all rely on matching paths.
+</Callout>

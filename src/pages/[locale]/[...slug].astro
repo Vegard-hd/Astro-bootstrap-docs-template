@@ -1,0 +1,27 @@
+---
+import { render } from 'astro:content';
+import { mdxComponents } from '../../components/mdx';
+import DocsLayout from '../../layouts/DocsLayout.astro';
+import { getAllPages, type DocPage } from '../../lib/docs';
+
+// One route renders every MDX page in every language.
+// `/en/` is the English start page (slug undefined), `/no/guides/` a Norwegian page.
+export async function getStaticPaths() {
+	const pages = await getAllPages();
+	return pages.map((page) => ({
+		params: { locale: page.locale, slug: page.slug || undefined },
+		props: { page },
+	}));
+}
+
+interface Props {
+	page: DocPage;
+}
+
+const { page } = Astro.props;
+const { Content, headings } = await render(page.entry);
+---
+
+<DocsLayout page={page} headings={headings}>
+	<Content components={mdxComponents} />
+</DocsLayout>

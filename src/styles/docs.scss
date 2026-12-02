@@ -1,0 +1,380 @@
+// Site styles on top of Bootstrap: the page frame, sidebar, table of contents,
+// and the MDX components. Everything sits in Bootstrap's `custom` layer, which comes
+// after `components` and before `helpers` and `utilities`. So these rules beat
+// component defaults, and utility classes in markup still beat these rules.
+
+@layer custom {
+	:root {
+		--docs-navbar-height: 3.5rem;
+		--docs-sidebar-width: 17rem;
+		--docs-toc-width: 14rem;
+		--docs-gutter: 1.5rem;
+	}
+
+	// ── Frame ──────────────────────────────────────────────────────────────────
+
+	.docs-skip-link {
+		position: fixed;
+		inset-block-start: 0.5rem;
+		inset-inline-start: 0.5rem;
+		z-index: 2000;
+	}
+
+	.docs-navbar {
+		min-height: var(--docs-navbar-height);
+		background-color: color-mix(in oklch, var(--bg-body) 85%, transparent);
+		backdrop-filter: blur(8px);
+	}
+
+	.docs-shell {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		column-gap: var(--docs-gutter);
+		padding-inline: var(--docs-gutter);
+
+		@media (width >= 1024px) {
+			grid-template-columns: var(--docs-sidebar-width) minmax(0, 1fr);
+		}
+
+		@media (width >= 1280px) {
+			&.docs-shell-toc {
+				grid-template-columns: var(--docs-sidebar-width) minmax(0, 1fr) var(--docs-toc-width);
+			}
+		}
+	}
+
+	.docs-main {
+		min-width: 0;
+		padding-block: 1.5rem 4rem;
+
+		&:focus {
+			outline: 0;
+		}
+	}
+
+	// ── Sidebar ────────────────────────────────────────────────────────────────
+	// Below `lg` the sidebar is a Bootstrap drawer. From `lg` up the drawer resets
+	// itself to a static element, and the wrapper keeps it in view while scrolling.
+
+	.docs-sidebar {
+		--drawer-width: min(20rem, 85vw);
+	}
+
+	@media (width >= 1024px) {
+		.docs-sidebar-wrap {
+			position: sticky;
+			inset-block-start: var(--docs-navbar-height);
+			align-self: start;
+			max-height: calc(100dvh - var(--docs-navbar-height));
+			padding-block: 1.5rem;
+			overflow-y: auto;
+		}
+
+		// The drawer lays out its body as a row above its breakpoint (made for navbars).
+		.docs-sidebar .drawer-body {
+			flex-direction: column;
+		}
+	}
+
+	.docs-section {
+		margin-bottom: 1rem;
+
+		> summary {
+			cursor: pointer;
+			list-style: none;
+			padding-block: 0.5rem;
+			letter-spacing: 0.04em;
+			color: var(--fg-2);
+
+			&::-webkit-details-marker {
+				display: none;
+			}
+
+			.docs-icon {
+				font-size: 1rem;
+			}
+		}
+	}
+
+	.docs-folder-label {
+		display: block;
+		margin-top: 0.75rem;
+		padding-inline: 0.75rem;
+		color: var(--fg-3);
+	}
+
+	// Sidebar links. Only the text color changes on hover. Backgrounds and borders
+	// never animate, so a link that moves under the pointer when a section opens or
+	// closes doesn't flash. Keyboard focus keeps its outline.
+	.docs-nav .nav-link {
+		transition-property: color;
+		border-color: transparent;
+
+		&:not(.active):hover,
+		&:not(.active):focus {
+			background-color: transparent;
+		}
+
+		&.active {
+			font-weight: 600;
+			color: var(--link-color);
+		}
+	}
+
+	// Chevron on each section header: points down when closed, up when open.
+	.docs-chevron {
+		transition: transform 0.2s ease;
+
+		@media (prefers-reduced-motion: reduce) {
+			transition: none;
+		}
+	}
+
+	.docs-section[open] > summary .docs-chevron {
+		transform: rotate(180deg);
+	}
+
+	.docs-icon {
+		display: inline-flex;
+
+		svg {
+			width: 1em;
+			height: 1em;
+			fill: currentColor;
+		}
+	}
+
+	// ── Navbar controls ────────────────────────────────────────────────────────
+
+	.docs-menu {
+		position: relative;
+	}
+
+	.docs-search-button {
+		gap: 0.5rem;
+	}
+
+	.docs-search-kbd {
+		padding: 0.125rem 0.375rem;
+		font-size: 0.75em;
+		color: var(--fg-3);
+		background-color: var(--bg-2);
+		border-radius: var(--radius-3, 0.25rem);
+	}
+
+	// The theme button shows the icon of the current choice (set on <html> by Layout.astro).
+	.docs-theme-icon {
+		display: none;
+	}
+
+	:root[data-theme-choice="auto"] .docs-theme-icon-auto,
+	:root[data-theme-choice="light"] .docs-theme-icon-light,
+	:root[data-theme-choice="dark"] .docs-theme-icon-dark {
+		display: inline-flex;
+	}
+
+	.docs-search-dialog {
+		--dialog-width: min(40rem, 100%);
+
+		mark {
+			padding: 0;
+			color: inherit;
+			background-color: var(--warning-bg-subtle);
+		}
+	}
+
+	// ── Page content ───────────────────────────────────────────────────────────
+
+	.docs-breadcrumbs {
+		margin-bottom: 1rem;
+
+		.breadcrumb-item {
+			align-items: center;
+		}
+	}
+
+	.docs-fallback-notice {
+		max-width: 80ch;
+		margin-bottom: 1.5rem;
+	}
+
+	// Bootstrap's Prose component styles the MDX body. These only adjust it for this layout:
+	// a readable line length aligned to the start, and headings that clear the sticky navbar.
+	.docs-content.prose {
+		max-width: 80ch;
+		margin-inline: 0;
+
+		:is(h1, h2, h3, h4, h5, h6)[id] {
+			scroll-margin-top: calc(var(--docs-navbar-height) + 1rem);
+		}
+	}
+
+	// Code blocks. Shiki sets the colors (both themes, switched by color-scheme).
+	.docs-code {
+		position: relative;
+
+		&:hover .docs-copy-button,
+		&:focus-within .docs-copy-button {
+			opacity: 1;
+		}
+	}
+
+	.docs-content pre {
+		padding: 1rem;
+		overflow-x: auto;
+		font-size: 0.875em;
+		line-height: 1.6;
+		border: var(--border-width) solid var(--border-color);
+		border-radius: var(--radius-5, 0.5rem);
+	}
+
+	.docs-copy-button {
+		position: absolute;
+		inset-block-start: 0.5rem;
+		inset-inline-end: 0.5rem;
+		opacity: 0;
+		transition: opacity 0.15s ease;
+
+		@media (hover: none) {
+			opacity: 1;
+		}
+	}
+
+	.docs-prev-next {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 1rem;
+		max-width: 80ch;
+		margin-top: 3rem;
+	}
+
+	.docs-prev-next-link {
+		color: inherit;
+		text-decoration: none;
+
+		&:hover {
+			border-color: var(--link-color);
+		}
+	}
+
+	// ── Table of contents ──────────────────────────────────────────────────────
+
+	.docs-toc {
+		position: sticky;
+		inset-block-start: var(--docs-navbar-height);
+		align-self: start;
+		max-height: calc(100dvh - var(--docs-navbar-height));
+		padding-block: 1.5rem;
+		overflow-y: auto;
+		font-size: 0.875rem;
+	}
+
+	.docs-toc-title {
+		margin-bottom: 0.5rem;
+		letter-spacing: 0.04em;
+		color: var(--fg-2);
+	}
+
+	// Only a line at the start marks the section being read, not the nav-link box.
+	.docs-toc-nav .nav-link {
+		padding-block: 0.25rem;
+		color: var(--fg-3);
+		background-color: transparent;
+		border: 0;
+		border-inline-start: 2px solid transparent;
+		border-radius: 0;
+
+		&:hover {
+			color: var(--fg-body);
+			background-color: transparent;
+		}
+
+		&.active {
+			color: var(--link-color);
+			background-color: transparent;
+			border-inline-start-color: currentColor;
+		}
+	}
+
+	.docs-toc-depth-3 {
+		padding-inline-start: 1.5rem;
+	}
+
+	// ── MDX components ─────────────────────────────────────────────────────────
+
+	.docs-callout {
+		.docs-callout-icon {
+			flex-shrink: 0;
+			margin-top: 0.2em;
+			font-size: 1.125rem;
+		}
+	}
+
+	.docs-callout-body {
+		display: flex;
+		flex-direction: column;
+		gap: calc(var(--content-gap, 1.5rem) / 2);
+		min-width: 0;
+
+		> * {
+			margin: 0;
+		}
+	}
+
+	.docs-tabs .tab-content > .active {
+		display: flex;
+		flex-direction: column;
+		gap: var(--content-gap, 1.5rem);
+		padding-top: 1rem;
+	}
+
+	// <Steps>: a numbered list with a line connecting the numbers.
+	.docs-steps > ol {
+		padding-inline-start: 0;
+		list-style: none;
+		counter-reset: docs-step;
+
+		> li {
+			position: relative;
+			min-height: 2.875rem;
+			padding-inline-start: 2.75rem;
+			padding-bottom: 1rem;
+			counter-increment: docs-step;
+
+			&::before {
+				position: absolute;
+				inset-inline-start: 0;
+				display: grid;
+				place-items: center;
+				width: 1.875rem;
+				height: 1.875rem;
+				font-size: 0.875rem;
+				font-weight: 600;
+				color: var(--primary-fg);
+				content: counter(docs-step);
+				background-color: var(--primary-bg-subtle);
+				border-radius: 50%;
+			}
+
+			&:not(:last-child)::after {
+				position: absolute;
+				inset-block: 2.125rem 0.25rem;
+				inset-inline-start: calc(1.875rem / 2);
+				width: 1px;
+				content: "";
+				background-color: var(--border-color);
+			}
+		}
+	}
+
+	.docs-card-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+		gap: 1rem;
+	}
+
+	.docs-link-card .stretched-link {
+		color: inherit;
+		text-decoration: none;
+	}
+}

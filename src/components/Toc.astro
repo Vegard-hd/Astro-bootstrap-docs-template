@@ -1,0 +1,29 @@
+---
+import type { MarkdownHeading } from 'astro';
+import type { Locale } from '../i18n/locales';
+import { useTranslations } from '../i18n/ui';
+
+interface Props {
+	headings: MarkdownHeading[];
+	locale: Locale;
+}
+
+const { headings, locale } = Astro.props;
+const t = useTranslations(locale);
+---
+
+<!-- Bootstrap Scrollspy (on the article) marks the link of the section being read as `.active`. -->
+<nav id="docs-toc" class="docs-toc-nav" aria-labelledby="docs-toc-title">
+	<p id="docs-toc-title" class="docs-toc-title small fw-semibold text-uppercase">{t('toc.title')}</p>
+	<ul class="nav flex-column">
+		{
+			headings.map((heading) => (
+				<li class="nav-item">
+					<a class:list={['nav-link', `docs-toc-depth-${heading.depth}`]} href={`#${heading.slug}`}>
+						{heading.text}
+					</a>
+				</li>
+			))
+		}
+	</ul>
+</nav>

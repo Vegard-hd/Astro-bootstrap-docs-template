@@ -1,0 +1,113 @@
+---
+import type { MarkdownHeading } from 'astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import DocsNav from '../components/DocsNav.astro';
+import FallbackNotice from '../components/FallbackNotice.astro';
+import Icon from '../components/Icon.astro';
+import LanguageMenu from '../components/LanguageMenu.astro';
+import PrevNext from '../components/PrevNext.astro';
+import SearchDialog from '../components/SearchDialog.astro';
+import ThemeMenu from '../components/ThemeMenu.astro';
+import Toc from '../components/Toc.astro';
+import { useTranslations } from '../i18n/ui';
+import { findTrail, flattenSections, getSections, normalizePath, pageUrl, type DocPage } from '../lib/docs';
+import { site } from '../site.config';
+import Layout from './Layout.astro';
+
+interface Props {
+	page: DocPage;
+	headings: MarkdownHeading[];
+}
+
+const { page, headings } = Astro.props;
+const { locale, entry } = page;
+const t = useTranslations(locale);
+
+const sections = await getSections(locale);
+const currentPath = normalizePath(pageUrl(locale, page.slug));
+
+// Previous and next follow the sidebar order.
+const ordered = flattenSections(sections);
+const position = ordered.findIndex((node) => node.href && normalizePath(node.href) === currentPath);
+const prev = position > 0 ? ordered[position - 1] : undefined;
+const next = position >= 0 ? ordered[position + 1] : undefined;
+
+const trail = page.slug ? findTrail(sections, currentPath) : [];
+const toc = entry.data.toc ? headings.filter((heading) => heading.depth === 2 || heading.depth === 3) : [];
+
+// A page that isn't translated yet points search engines to the original and isn't indexed.
+const originalHref = pageUrl(page.contentLocale, page.slug);
+const alternates = page.translations.map((code) => ({ locale: code, path: pageUrl(code, page.slug) }));
+const title = page.slug === '' ? site.name : `${entry.data.title} · ${site.name}`;
+---
+
+<Layout
+	locale={locale}
+	title={title}
+	description={entry.data.description}
+	canonical={page.isFallback ? originalHref : undefined}
+	alternates={alternates}
+	noindex={page.isFallback}
+>
+	<a class="docs-skip-link visually-hidden-focusable btn-solid theme-primary" href="#content">{t('skipLink')}</a>
+
+	<header class="navbar docs-navbar sticky-top border-bottom">
+		<div class="container-fluid gap-2 flex-nowrap">
+			<button
+				type="button"
+				class="btn-text btn-icon lg:d-none"
+				data-bs-toggle="drawer"
+				data-bs-target="#docs-sidebar"
+				aria-controls="docs-sidebar"
+				aria-label={t('nav.open')}
+			>
+				<Icon name="list" />
+			</button>
+			<a class="navbar-brand fw-semibold me-auto text-truncate" href={pageUrl(locale, '')}>{site.name}</a>
+			<SearchDialog locale={locale} />
+			<LanguageMenu locale={locale} slug={page.slug} translations={page.translations} />
+			<ThemeMenu locale={locale} />
+		</div>
+	</header>
+
+	<div class:list={['docs-shell', { 'docs-shell-toc': toc.length > 0 }]}>
+		<!-- A drawer below the `lg` breakpoint, a sticky sidebar from `lg` up. -->
+		<div class="docs-sidebar-wrap">
+			<dialog id="docs-sidebar" class="lg:drawer drawer-start docs-sidebar" aria-label={t('nav.label')}>
+				<div class="drawer-header">
+					<p class="drawer-title fw-semibold mb-0">{site.name}</p>
+					<button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label={t('nav.close')}></button>
+				</div>
+				<div class="drawer-body">
+					<DocsNav sections={sections} currentPath={currentPath} locale={locale} />
+				</div>
+			</dialog>
+		</div>
+
+		<main id="content" class="docs-main" tabindex="-1">
+			<Breadcrumbs trail={trail} locale={locale} />
+			{page.isFallback && <FallbackNotice locale={locale} originalHref={originalHref} />}
+			<article
+				class="prose docs-content"
+				lang={page.isFallback ? page.contentLocale : undefined}
+				data-pagefind-body={page.isFallback ? undefined : ''}
+				data-pagefind-meta="title[data-title]"
+				data-title={entry.data.title}
+				data-bs-spy={toc.length > 0 ? 'scroll' : undefined}
+				data-bs-target={toc.length > 0 ? '#docs-toc' : undefined}
+				data-bs-top-margin="96px"
+			>
+				<slot />
+			</article>
+			<PrevNext prev={prev} next={next} locale={locale} />
+		</main>
+
+		{
+			toc.length > 0 && (
+				<aside class="docs-toc d-none xl:d-block">
+					<Toc headings={toc} locale={locale} />
+				</aside>
+			)
+		}
+	</div>
+</Layout>

@@ -1,0 +1,42 @@
+// Entry point for all site CSS. Bootstrap 6 (alpha) comes from node_modules,
+// but only the modules listed here are compiled. Add a line when you start
+// using another Bootstrap module (see node_modules/bootstrap/scss/bootstrap.scss
+// for the full list). Each module emits its CSS once.
+
+// ── Brand ────────────────────────────────────────────────────────────────────
+// To change Bootstrap's colors or tokens, configure the module that owns them on
+// its FIRST `@use`, above everything else. For example:
+//
+//   @use "bootstrap/scss/colors" with ($blue: oklch(58% 0.21 250));
+//   @use "bootstrap/scss/root" with ($root-tokens: (--border-radius: .5rem));
+//
+// Token names are unprefixed (`--border-radius`, not `--bs-border-radius`) because
+// the CSS is compiled from source. See the bootstrap-color-system skill for more.
+
+// Global CSS variables, layer definitions, and configuration
+@use "bootstrap/scss/root";
+
+// Reboot, typography, tables, and the Prose component (`.prose`) for MDX pages
+@use "bootstrap/scss/content";
+@use "bootstrap/scss/layout";
+@use "bootstrap/scss/forms";
+@use "bootstrap/scss/buttons";
+
+// Components used by the docs layout and the MDX components
+@use "bootstrap/scss/alert";
+@use "bootstrap/scss/badge";
+@use "bootstrap/scss/breadcrumb";
+@use "bootstrap/scss/card";
+@use "bootstrap/scss/dialog";
+@use "bootstrap/scss/drawer";
+@use "bootstrap/scss/list-group";
+@use "bootstrap/scss/menu";
+@use "bootstrap/scss/nav";
+@use "bootstrap/scss/navbar";
+
+// Helpers and utility classes (spacing, flex, responsive `lg:` variants)
+@use "bootstrap/scss/helpers";
+@use "bootstrap/scss/utilities/api";
+
+// Site styles, in the `custom` layer
+@use "docs";

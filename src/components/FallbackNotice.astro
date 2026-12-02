@@ -1,0 +1,24 @@
+---
+import type { Locale } from '../i18n/locales';
+import { useTranslations } from '../i18n/ui';
+import Icon from './Icon.astro';
+
+interface Props {
+	locale: Locale;
+	/** URL of the page in the language it was written in. */
+	originalHref: string;
+}
+
+const { locale, originalHref } = Astro.props;
+const t = useTranslations(locale);
+---
+
+<div class="alert theme-info docs-fallback-notice" role="note">
+	<Icon name="translate" class="docs-callout-icon" />
+	<div>
+		<p class="fw-semibold mb-0">{t('fallback.title')}</p>
+		<p class="mb-0">
+			{t('fallback.body')}{' '}<a class="alert-link" href={originalHref}>{t('fallback.link')}</a>
+		</p>
+	</div>
+</div>

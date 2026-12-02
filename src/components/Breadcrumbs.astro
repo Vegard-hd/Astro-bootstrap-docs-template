@@ -1,0 +1,50 @@
+---
+import type { Locale } from '../i18n/locales';
+import { useTranslations } from '../i18n/ui';
+import { pageUrl, type Crumb } from '../lib/docs';
+import Icon from './Icon.astro';
+
+interface Props {
+	/** From `findTrail`: section, folders, then the current page (last). */
+	trail: Crumb[];
+	locale: Locale;
+}
+
+const { trail, locale } = Astro.props;
+const t = useTranslations(locale);
+const parents = trail.slice(0, -1);
+const current = trail.at(-1);
+---
+
+{
+	current && (
+		<nav class="docs-breadcrumbs" aria-label={t('breadcrumb.label')}>
+			<ol class="breadcrumb small">
+				<li class="breadcrumb-item">
+					<a class="breadcrumb-link" href={pageUrl(locale, '')}>
+						<Icon name="house" />
+						<span class="visually-hidden">{t('nav.label')}</span>
+					</a>
+					<span class="breadcrumb-divider" aria-hidden="true" />
+				</li>
+				{parents.map((crumb) => (
+					<li class="breadcrumb-item">
+						{crumb.href ? (
+							<a class="breadcrumb-link" href={crumb.href}>
+								{crumb.title}
+							</a>
+						) : (
+							<span class="breadcrumb-link">{crumb.title}</span>
+						)}
+						<span class="breadcrumb-divider" aria-hidden="true" />
+					</li>
+				))}
+				<li class="breadcrumb-item">
+					<span class="breadcrumb-link" aria-current="page">
+						{current.title}
+					</span>
+				</li>
+			</ol>
+		</nav>
+	)
+}

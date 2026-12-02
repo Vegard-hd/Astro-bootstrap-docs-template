@@ -1,0 +1,80 @@
+---
+import type { Locale } from '../i18n/locales';
+import { useTranslations } from '../i18n/ui';
+import type { IconName } from '../icons';
+import Icon from './Icon.astro';
+
+interface Props {
+	locale: Locale;
+}
+
+const t = useTranslations(Astro.props.locale);
+const options: { value: 'auto' | 'light' | 'dark'; icon: IconName; label: string }[] = [
+	{ value: 'auto', icon: 'circle-half', label: t('theme.auto') },
+	{ value: 'light', icon: 'sun', label: t('theme.light') },
+	{ value: 'dark', icon: 'moon-stars', label: t('theme.dark') },
+];
+---
+
+<div class="docs-menu docs-theme-menu">
+	<button
+		type="button"
+		class="btn-text btn-icon"
+		data-bs-toggle="menu"
+		data-bs-placement="bottom-end"
+		aria-expanded="false"
+		aria-label={t('theme.label')}
+		title={t('theme.label')}
+	>
+		<!-- Shows the icon of the active choice; see the styles in docs.scss. -->
+		{options.map((option) => <Icon name={option.icon} class={`docs-theme-icon docs-theme-icon-${option.value}`} />)}
+	</button>
+	<div class="menu">
+		<p class="menu-header">{t('theme.label')}</p>
+		{
+			options.map((option) => (
+				<button type="button" class="menu-item" data-theme-value={option.value} aria-pressed="false">
+					<Icon name={option.icon} class="menu-item-icon" />
+					<span class="menu-item-content">{option.label}</span>
+					<Icon name="check2" class="menu-item-check" />
+				</button>
+			))
+		}
+	</div>
+</div>
+
+<script>
+	// Saves the choice and applies it. "auto" removes the attribute, so the page
+	// follows the OS setting through Bootstrap's `color-scheme: light dark`.
+	type Theme = 'auto' | 'light' | 'dark';
+	const root = document.documentElement;
+
+	const readTheme = (): Theme => {
+		const value = root.getAttribute('data-bs-theme');
+		return value === 'light' || value === 'dark' ? value : 'auto';
+	};
+
+	const showTheme = (theme: Theme) => {
+		root.dataset.themeChoice = theme;
+		for (const item of document.querySelectorAll<HTMLElement>('[data-theme-value]')) {
+			const selected = item.dataset.themeValue === theme;
+			item.classList.toggle('selected', selected);
+			item.setAttribute('aria-pressed', String(selected));
+		}
+	};
+
+	const setTheme = (theme: Theme) => {
+		if (theme === 'auto') root.removeAttribute('data-bs-theme');
+		else root.setAttribute('data-bs-theme', theme);
+		try {
+			localStorage.setItem('theme', theme);
+		} catch {}
+		showTheme(theme);
+	};
+
+	showTheme(readTheme());
+	document.addEventListener('click', (event) => {
+		const item = (event.target as Element).closest<HTMLElement>('[data-theme-value]');
+		if (item) setTheme(item.dataset.themeValue as Theme);
+	});
+</script>

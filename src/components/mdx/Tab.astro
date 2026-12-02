@@ -1,0 +1,12 @@
+---
+/** One panel inside <Tabs>. `label` is the text on its tab button. */
+interface Props {
+	label: string;
+}
+
+const { label } = Astro.props;
+---
+
+<div class="tab-pane" data-tab-label={label}>
+	<slot />
+</div>

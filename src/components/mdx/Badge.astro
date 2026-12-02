@@ -1,0 +1,16 @@
+---
+/**
+ * A small label.
+ *   <Badge>Beta</Badge>   <Badge type="success" variant="subtle">New</Badge>
+ */
+interface Props {
+	type?: 'primary' | 'accent' | 'success' | 'danger' | 'warning' | 'info' | 'secondary';
+	variant?: 'solid' | 'subtle' | 'outline';
+}
+
+const { type = 'primary', variant = 'subtle' } = Astro.props;
+---
+
+<span class:list={['badge', `theme-${type}`, { 'badge-subtle': variant === 'subtle', 'badge-outline': variant === 'outline' }]}>
+	<slot />
+</span>

@@ -1,0 +1,137 @@
+---
+import type { Locale } from '../i18n/locales';
+import { useTranslations } from '../i18n/ui';
+import Icon from './Icon.astro';
+
+interface Props {
+	locale: Locale;
+}
+
+const t = useTranslations(Astro.props.locale);
+---
+
+<button
+	type="button"
+	class="btn-outline docs-search-button"
+	data-bs-toggle="dialog"
+	data-bs-target="#docs-search"
+	aria-label={t('search.button')}
+>
+	<Icon name="search" />
+	<span class="d-none md:d-inline">{t('search.button')}</span>
+	<kbd class="docs-search-kbd d-none md:d-inline" aria-hidden="true">Ctrl K</kbd>
+</button>
+
+<dialog
+	id="docs-search"
+	class="dialog docs-search-dialog"
+	aria-labelledby="docs-search-title"
+	data-no-results={t('search.noResults')}
+	data-unavailable={t('search.unavailable')}
+>
+	<div class="dialog-header">
+		<h2 id="docs-search-title" class="dialog-title h5 mb-0">{t('search.title')}</h2>
+		<button type="button" class="btn-close" data-bs-dismiss="dialog" aria-label={t('close')}></button>
+	</div>
+	<div class="dialog-body">
+		<input
+			type="search"
+			class="form-control"
+			placeholder={t('search.placeholder')}
+			aria-label={t('search.title')}
+			autocomplete="off"
+			spellcheck="false"
+			data-search-input
+		/>
+		<p class="docs-search-status small fg-3 mt-3 mb-0" role="status" data-search-status></p>
+		<div class="list-group mt-3" data-search-results></div>
+	</div>
+</dialog>
+
+<script>
+	import Dialog from 'bootstrap/js/dist/dialog.js';
+
+	// Pagefind writes its index to dist/pagefind/ after `astro build`, with one index per
+	// <html lang>. The script below loads it on first use and searches the current language.
+	interface PagefindResult {
+		data: () => Promise<{ url: string; excerpt: string; meta: { title?: string } }>;
+	}
+	interface Pagefind {
+		init: () => Promise<void>;
+		debouncedSearch: (query: string) => Promise<{ results: PagefindResult[] } | null>;
+	}
+
+	const dialog = document.querySelector<HTMLDialogElement>('#docs-search');
+	const input = dialog?.querySelector<HTMLInputElement>('[data-search-input]');
+	const status = dialog?.querySelector<HTMLElement>('[data-search-status]');
+	const list = dialog?.querySelector<HTMLElement>('[data-search-results]');
+
+	if (dialog && input && status && list) {
+		let pagefind: Promise<Pagefind | null> | undefined;
+		const load = () => {
+			const url = '/pagefind/pagefind.js';
+			pagefind ??= import(/* @vite-ignore */ url)
+				.then(async (module: Pagefind) => {
+					await module.init();
+					return module;
+				})
+				.catch(() => null);
+			return pagefind;
+		};
+
+		const render = async (query: string) => {
+			const engine = await load();
+			if (!engine) {
+				status.textContent = dialog.dataset.unavailable ?? '';
+				return;
+			}
+			const search = await engine.debouncedSearch(query);
+			if (!search) return; // a newer query replaced this one
+			const results = await Promise.all(search.results.slice(0, 10).map((result) => result.data()));
+			list.replaceChildren(
+				...results.map((result) => {
+					const link = document.createElement('a');
+					link.className = 'list-group-item list-group-item-action';
+					link.href = result.url;
+					const title = document.createElement('span');
+					title.className = 'd-block fw-semibold';
+					title.textContent = result.meta.title ?? result.url;
+					const excerpt = document.createElement('span');
+					excerpt.className = 'd-block small fg-3';
+					excerpt.innerHTML = result.excerpt; // Pagefind escapes the text and adds <mark>
+					link.append(title, excerpt);
+					return link;
+				}),
+			);
+			status.textContent = query && results.length === 0 ? (dialog.dataset.noResults ?? '') : '';
+		};
+
+		input.addEventListener('input', () => {
+			const query = input.value.trim();
+			if (!query) {
+				list.replaceChildren();
+				status.textContent = '';
+				return;
+			}
+			void render(query);
+		});
+
+		dialog.addEventListener('shown.bs.dialog', () => {
+			input.focus();
+			void load().then((engine) => {
+				if (!engine) status.textContent = dialog.dataset.unavailable ?? '';
+			});
+		});
+
+		// Ctrl+K / Cmd+K, or "/" outside a text field, opens search.
+		document.addEventListener('keydown', (event) => {
+			const target = event.target as HTMLElement;
+			const typing = target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName);
+			const shortcut = (event.key === 'k' && (event.ctrlKey || event.metaKey)) || (event.key === '/' && !typing);
+			if (shortcut && !dialog.open) {
+				event.preventDefault();
+				Dialog.getOrCreateInstance(dialog).show();
+			}
+		});
+	}
+</script>

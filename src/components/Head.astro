@@ -1,0 +1,50 @@
+---
+import { defaultLocale, ogLocales, type Locale } from '../i18n/locales';
+import { site } from '../site.config';
+
+export interface Alternate {
+	locale: Locale;
+	path: string;
+}
+
+interface Props {
+	locale: Locale;
+	/** The full `<title>`. */
+	title: string;
+	description?: string;
+	/** Path of the canonical URL. Defaults to the current path. */
+	canonical?: string;
+	/** The languages that have this page, for hreflang links. */
+	alternates?: Alternate[];
+	noindex?: boolean;
+}
+
+const { locale, title, description = site.description[locale], alternates = [], noindex = false } = Astro.props;
+const absolute = (path: string) => new URL(path, Astro.site).href;
+const canonical = absolute(Astro.props.canonical ?? Astro.url.pathname);
+const xDefault = alternates.find((alternate) => alternate.locale === defaultLocale);
+---
+
+<title>{title}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={canonical} />
+{noindex && <meta name="robots" content="noindex" />}
+{
+	alternates.length > 1 &&
+		alternates.map((alternate) => <link rel="alternate" hreflang={alternate.locale} href={absolute(alternate.path)} />)
+}
+{alternates.length > 1 && xDefault && <link rel="alternate" hreflang="x-default" href={absolute(xDefault.path)} />}
+
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content={site.name} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonical} />
+<meta property="og:locale" content={ogLocales[locale]} />
+{
+	alternates
+		.filter((alternate) => alternate.locale !== locale)
+		.map((alternate) => <meta property="og:locale:alternate" content={ogLocales[alternate.locale]} />)
+}
+<meta name="twitter:card" content="summary" />
+<link rel="sitemap" href="/sitemap.xml" />

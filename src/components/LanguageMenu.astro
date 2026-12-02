@@ -1,0 +1,53 @@
+---
+import { localeLabels, locales, type Locale } from '../i18n/locales';
+import { useTranslations } from '../i18n/ui';
+import { pageUrl } from '../lib/docs';
+import Icon from './Icon.astro';
+
+interface Props {
+	locale: Locale;
+	/** The current page, so switching language keeps the reader on the same page. */
+	slug: string;
+	/** Languages that have their own version of this page. Others show a "not translated" note. */
+	translations: Locale[];
+}
+
+const { locale, slug, translations } = Astro.props;
+const t = useTranslations(locale);
+---
+
+<div class="docs-menu">
+	<button
+		type="button"
+		class="btn-text btn-icon"
+		data-bs-toggle="menu"
+		data-bs-placement="bottom-end"
+		aria-expanded="false"
+		aria-label={t('language.label')}
+		title={t('language.label')}
+	>
+		<Icon name="translate" />
+	</button>
+	<div class="menu">
+		<p class="menu-header">{t('language.label')}</p>
+		{
+			locales.map((code) => (
+				<a
+					class:list={['menu-item', { selected: code === locale }]}
+					href={pageUrl(code, slug)}
+					hreflang={code}
+					lang={code}
+					aria-current={code === locale ? 'true' : undefined}
+				>
+					<span class="menu-item-content">
+						<span>{localeLabels[code]}</span>
+						{!translations.includes(code) && (
+							<span class="menu-item-description">{useTranslations(code)('nav.notTranslated')}</span>
+						)}
+					</span>
+					<Icon name="check2" class="menu-item-check" />
+				</a>
+			))
+		}
+	</div>
+</div>

@@ -1,0 +1,35 @@
+---
+import type { Locale } from '../i18n/locales';
+import { useTranslations } from '../i18n/ui';
+import type { Section } from '../lib/docs';
+import Icon from './Icon.astro';
+import NavItems from './NavItems.astro';
+
+interface Props {
+	sections: Section[];
+	currentPath: string;
+	locale: Locale;
+}
+
+const { sections, currentPath, locale } = Astro.props;
+const t = useTranslations(locale);
+---
+
+<nav class="docs-nav" aria-label={t('nav.label')}>
+	{
+		sections.map((section) => (
+			// Every section starts open. The header is a <summary>, so clicking it,
+			// or pressing Enter or Space on it, toggles the section.
+			<details class="docs-section" open>
+				<summary class="docs-section-header d-flex align-items-center gap-2 fw-semibold text-uppercase small">
+					<Icon name={section.icon} />
+					<span>{section.title}</span>
+					<Icon name="chevron-down" class="docs-chevron ms-auto" />
+				</summary>
+				<div class="docs-section-items ps-3">
+					<NavItems items={section.items} currentPath={currentPath} locale={locale} />
+				</div>
+			</details>
+		))
+	}
+</nav>
